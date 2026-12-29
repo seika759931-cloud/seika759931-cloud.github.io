@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人間関係論2 クイズ</title>
+<style>
+  :root {
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --primary: #2c6fad;
+    --primary-dark: #1a4f80;
+    --accent: #e05577;
+    --correct: #27ae60;
+    --wrong: #e74c3c;
+    --text: #1a2533;
+    --muted: #6b7c93;
+    --border: #d0dce8;
+    --yellow: #fff591;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; width: 100%; max-width: 700px; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+  /* ===== HOME ===== */
+  #home-screen {
+    text-align: center;
+    gap: 28px;
+  }
+  .home-title {
+    font-size: 3.5rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+    line-height: 1;
+  }
+  .home-subtitle {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-top: -10px;
+  }
+  .home-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    padding: 4px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+  }
+
+  /* ===== COUNT SCREEN ===== */
+  #count-screen { gap: 24px; }
+  .count-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 36px 40px;
+    box-shadow: 0 4px 20px rgba(44,111,173,0.10);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .count-card h2 { font-size: 1.4rem; color: var(--primary); }
+  .count-card p { font-size: 0.9rem; color: var(--muted); }
+  .count-input {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 1.3rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+  .count-input:focus { border-color: var(--primary); }
+  .total-count { color: var(--muted); font-size: 0.85rem; text-align: right; }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen { gap: 20px; width: 100%; max-width: 760px; }
+  .progress-bar-wrap {
+    width: 100%;
+    background: var(--border);
+    border-radius: 99px;
+    height: 8px;
+  }
+  .progress-bar-fill {
+    height: 8px;
+    background: linear-gradient(90deg, var(--primary), #5ba4d9);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    width: 100%;
+    text-align: right;
+  }
+  .quiz-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 36px 40px;
+    box-shadow: 0 4px 24px rgba(44,111,173,0.10);
+    width: 100%;
+  }
+  .qtype-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .qtype-1 { background: #e8f4fd; color: #2c6fad; }
+  .qtype-2 { background: #edf9f0; color: #27ae60; }
+  .qtype-3 { background: #fef3cd; color: #c07c00; }
+  .qtype-5 { background: #f3e8fd; color: #7b2dad; }
+  .question-text {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    font-weight: 600;
+    margin-bottom: 28px;
+    color: var(--text);
+  }
+
+  /* choices */
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    background: #f6f9fc;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .choice-btn:hover:not(:disabled) {
+    background: #e8f2fc;
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .choice-btn.correct { background: #d4f5e2; border-color: var(--correct); color: #1a6e3e; font-weight: 700; }
+  .choice-btn.wrong   { background: #fde8e8; border-color: var(--wrong);   color: #8b1a1a; }
+  .choice-btn:disabled { cursor: default; }
+
+  /* true/false */
+  .tf-row { display: flex; gap: 16px; justify-content: center; margin-top: 8px; }
+  .tf-btn {
+    width: 140px;
+    height: 80px;
+    font-size: 2rem;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: #f6f9fc;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .tf-btn:hover:not(:disabled) { background: #e8f2fc; border-color: var(--primary); }
+  .tf-btn.correct { background: #d4f5e2; border-color: var(--correct); }
+  .tf-btn.wrong   { background: #fde8e8; border-color: var(--wrong); }
+  .tf-btn:disabled { cursor: default; }
+
+  /* fill-in */
+  .fill-row { display: flex; gap: 10px; align-items: center; }
+  .fill-input {
+    flex: 1;
+    padding: 12px 16px;
+    font-size: 1.1rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .fill-input:focus { border-color: var(--primary); }
+  .fill-input.correct { border-color: var(--correct); background: #d4f5e2; }
+  .fill-input.wrong   { border-color: var(--wrong);   background: #fde8e8; }
+
+  /* ===== EXPLANATION ===== */
+  .explanation {
+    display: none;
+    margin-top: 20px;
+    padding: 20px 24px;
+    border-radius: 12px;
+    background: var(--yellow);
+    border-left: 5px solid var(--accent);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    white-space: pre-line;
+  }
+  .explanation.visible { display: block; }
+  .result-label {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .result-label.correct { color: var(--correct); }
+  .result-label.wrong   { color: var(--wrong); }
+
+  /* ===== RESULT SCREEN ===== */
+  #result-screen { gap: 24px; text-align: center; }
+  .result-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 48px 40px;
+    box-shadow: 0 4px 24px rgba(44,111,173,0.10);
+    width: 100%;
+  }
+  .score-circle {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #5ba4d9);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    box-shadow: 0 8px 30px rgba(44,111,173,0.3);
+  }
+  .score-num { font-size: 3rem; font-weight: 900; line-height: 1; }
+  .score-denom { font-size: 1rem; opacity: 0.8; }
+  .hyouka-text { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+  .hyouka-sub  { font-size: 0.9rem; color: var(--muted); }
+
+  /* ===== BUTTONS ===== */
+  .btn-primary {
+    padding: 16px 48px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-family: inherit;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    box-shadow: 0 4px 16px rgba(44,111,173,0.25);
+  }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-next {
+    margin-top: 20px;
+    padding: 12px 36px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: none;
+  }
+  .btn-next.visible { display: inline-block; }
+  .btn-next:hover { background: #c03060; }
+  .btn-submit {
+    padding: 12px 32px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .btn-submit:hover { background: var(--primary-dark); }
+  .btn-submit:disabled { background: var(--border); cursor: default; }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home-screen" class="screen active">
+  <span class="home-badge">医療系国試対策</span>
+  <h1 class="home-title">人間関係論2</h1>
+  <p class="home-subtitle">ランダム出題クイズ</p>
+  <button class="btn-primary" onclick="goToCount()">スタート</button>
+</div>
+
+<!-- COUNT -->
+<div id="count-screen" class="screen">
+  <div class="count-card">
+    <h2>問題数を選んでください</h2>
+    <input class="count-input" type="number" id="count-input" min="1" placeholder="例: 10"
+      onkeydown="if(event.key==='Enter') startQuiz()">
+    <p class="total-count" id="total-label"></p>
+    <p>数字を入力してください（英数字は半角で）</p>
+    <button class="btn-primary" onclick="startQuiz()">問題へ</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen" class="screen">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="prog-fill" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="prog-label">0 / 0</div>
+  <div class="quiz-card" id="quiz-card">
+    <span class="qtype-badge" id="qtype-badge"></span>
+    <div class="question-text" id="question-text"></div>
+    <div id="answer-area"></div>
+    <div class="explanation" id="explanation">
+      <div class="result-label" id="result-label"></div>
+      <div id="explanation-text"></div>
+    </div>
+    <div style="text-align:right">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">次の問題 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen" class="screen">
+  <div class="result-card">
+    <div class="score-circle">
+      <div class="score-num" id="score-num">0</div>
+      <div class="score-denom" id="score-denom">/ 0点</div>
+    </div>
+    <div class="hyouka-text" id="hyouka-text"></div>
+    <div class="hyouka-sub" id="hyouka-sub"></div>
+  </div>
+  <button class="btn-primary" onclick="restart()">もう一度挑戦</button>
+</div>
+
+<script>
+// ===================== 問題データ =====================
+const monndai = [
+   ["2","人間は生きていいる限り周囲から全く独立した（　　　　）で存在することはできない","孤立状態","絶縁状態","放任状態","わからん","正解：孤立状態\nプリント参照"],
+    ["2","社会学者の心メルは他社に互いに働き合う過程を相互作用と考えこうした相互作用によって社会が形成されることを相互作用の（　　）で成り立つと提唱した","反復","応用","検証","わからん","正解：反復\nプリント参照"],
+    ["2","看護職では相手を理解して人間関係を形成することそのものがその職務の前提とされているがそのことを（　　　　　）という","ヒューマンサービス業","ナースサービス業","メディカルサービス業","わからん","正解：ヒューマンサービス業\nプリント参照"],
+    ["2","赤ちゃんが鏡に映った自分のことを自分だと認識できるのは（　　　　）位といわれている","二歳近く","一歳近く","三歳近く","わからん","正解：二歳近く\nプリント参照"],
+    ["2","乳幼児期から老年期まで６つの段階の発達段階を示した発達心理学を提唱した人は（　　　　　）である","ハヴィガースト","ロバートソン","ジョンソン","わからん","正解：ハヴィガースト\nプリント参照"],
+    ["2","看護職としてのケアを提供するためにはその対象となる相手と（　　　　）の形成が第一歩となる","援助的・信頼関係","友好的・信頼関係","経験的・信頼関係","わからん","正解：援助的・信頼関係\nプリント参照"],
+    ["2","保健医療スタッフ同士の職場でのつながりが役役複雑になる中、私たちは異なる視点を持つ（　　　　）として、意識を高めることが大切である","看護専門職","医療専門職","福祉保健専門職","わからん","正解：看護専門職\nプリント参照"],
+    ["2","医療現場ではお互いのコミュニケーションにより、（　　　　）を防ぎ、ケアの本質を向上させていくことができる","医療事故・インシデント","フェイクニュース","思い込み処置","わからん","正解：医療事故・インシデント\nプリント参照"],
+    ["2","心理学者のジェームズが分類した自己概念の組み合わせで正しいのは（　　　　）である","主我と客我","主張と対話","事故と他人","わからん","正解：主我と客我\nプリント参照"],
+    ["2","自分の性格・価値観・意識状態などの集合の自己概念を表す言葉は（　　　　）である","精神的自己","物質的自己","社会的自己","わからん","正解：精神的自己\nプリント参照"],
+    ["2","社会学者の苦力は、自分が他者から、他社は自分からどう見られているかを（　　　　　）と表現した","鏡に映った自己","目に映った自己","言葉による自己","わからん","正解：鏡に映った自己\nプリント参照"],
+    ["2","心理学者のマーカスが分類した自己感の内、事故は他社との結ぶ月が強調され、日本や東洋にみられるような社会の一部として取られるという説明に当てはまるのは（　　　　）である","相互強調的自己感","相互独立的自己感","相互協和的自己感","わからん","正解：相互強調的自己感\nプリント参照"],
+    ["2","自己評価とは（　　　　）や態度に対する評価である","自己の行動","仕事の正確さ","事故の協調性","わからん","正解：自己の行動\nプリント参照"],
+    ["2","自己評価医事モデルのうち、自己評価の変動を導く２つの過程の正しい組み合わせは（　　　　）である","比較過程と反映過程","導入過程と除去過程","新規過程と既成過程","わからん","正解：比較過程と反映過程\nプリント参照"],
+    ["2","自己呈示とは相手によって自分の側面を選択的に見せることで、自分に対する（　　　）をコントロールすることである","印象","感情","意見","わからん","正解：印象\nプリント参照"],
+    ["2","自己呈示の内、社交的でないと思っている人が、仕事などで他社とのかかわりを円滑に言っている場合社交的な人と評価されることで自分でも社交的な人と変化する場合を（　　　　　）という","自己呈示の内在化","自己呈示の複雑化","自己呈示の社交的化","わからん","正解：自己呈示の内在化\nプリント参照"],
+    ["2","話をしているとき、無意識に相手と同じ仕草をしたりすることを（　　　　）という","カメレオン効果","チンパンジー効果","九官鳥効果","わからん","正解：カメレオン効果\nプリント参照"],
+    ["2","似たもの同士がひかれあう一方で自分にない特性を持つ相手にひかれることを（　　　　）という","相補性の効果","相互性の効果","相対性の効果","わからん","正解：相補性の効果\nプリント参照"],
+    ["2","（　　　　）とは物理的に近くにいる相手に好意をいだきやすく、合う回数が増えるほど相手への行為が高まる傾向のことをいう","単純接触効果","単純物理的効果","単純回数的効果","わからん","正解：単純接触効果\nプリント参照"],
+    ["2","（　　　　）とは物を買って代金を払ったり、アルバイトをして沈金をもらったり授業のノートを借りたのでランとをおごったりする等の有形無形のる＾るから対人関係を理解する理論のことである","社会的交換理論","個別的交換理論","資本的交換理論","わからん","正解：社会的交換理論\nプリント参照"],
+    ["2","自分はいつも助けてあげているのに、相手は全然感謝もお返しもないので相手への不満がたまり後輪になるなどして対立がお互い起こることを（　　　　）という","対人葛藤","事故葛藤","コミュニケーション能力葛藤","わからん","正解：対人葛藤\nプリント参照"],
+    ["2","問題を我慢し相手を避けて糖まわしに不満を示す対処法を（　　　）という","回避型","同調型","統合型","わからん","正解：回避型\nプリント参照"],
+    ["2","人にはそれぞれ社会的役割が存在するが、こうした暗黙の期待を（　　　　）という","役割期待","社会的期待","未知の期待","わからん","正解：役割期待\nプリント参照"],
+    ["2","看護師は患者さんの立場で考え、判断し、行動することが社会的役割といわれているが、客観的・冷静な判断ができなくなると心身が消耗してしまう危険性がある。。ことのことを（　　　　　）という","バーンアウト","ストレスアウト","ナースアウト","わからん","正解：バーンアウト\nプリント参照"],
+    ["2","社会心理学で、態度とは（　　　　）であると定義されている","行動の準備状態","表現の準備状態","会話の準備状態","わからん","正解：行動の準備状態\nプリント参照"],
+    ["2","態度を聞かれてから扁桃の速さなどを表す表現を（　　　　）という","アクセシビリティ","アクセントリタ＾ン","スピーチノベルティ","わからん","正解：アクセシビリティ\nプリント参照"],
+    ["2","サンクコストとは、すでに使ったお金や時間・労力棟はすべてサンクコストであると知りつつも（　　　　）にこだわって見切りをつけることができない状況をいう","元を取り戻すまで","利益が出るまで","自己満足を得るまで","わからん","正解：元を取り戻すまで\nプリント参照"],
+    ["2","心理学者のふぇすてぃんが＾が提唱した理論は（　　　　）である","認知的不協和理論","認知的理論","認知的協調理論","わからん","正解：認知的不協和理論\nプリント参照"],
+    ["2","人間は自分の意志で合理的に行動していると思いながら、実は様々な矛盾から目をそらし（　　　　　）生きている","つじつまを合わせて","意見を合わせるように","気持ちを合わせて","わからん","正解：つじつまを合わせて\nプリント参照"],
+    ["2","ドアーインーザーフェイスーテクニックとは、相手が譲歩した場合、自分も譲歩する（　　　　）のルールを応用した説得方法である","互恵性のルール","一貫性のルール","創造性のルール","わからん","正解：互恵性のルール\nプリント参照"],
+    ["2","説得的コミュニケーションのルールには２つあるが、１つはローボールテクニックデイ、もう一つは","段階的要請法","直接的要請法","ハイボールテクニック","わからん","正解：段階的要請法\nプリント参照"],
+    ["2","タレント・芸能人が自分の体験等でがん検診の受診を呼びかけると、受診率が上昇する変化を（　　　　）という","ナラティブ","コマーシャル効果","がん検診キャンペーン","わからん","正解：ナラティブ\nプリント参照"],
+    ["2","コーチングとは（　　　　）と通じて（　　　　　）の内面にある答えに気づき、その目標に向けて行動することをサポートすることである","コミュニケーション・相手","カウンセリング・自己","トレーニング・相手","わからん・しらん","正解：コミュニケーション・相手\nプリント参照"],
+    ["2","コーチングは（　　　　）を提案するよりも（　　　　）が自分で解決できるように導きを成長を支援すること","解決策・クライアント","指導方法・クライアント","問題点・相手","わからん・知らん","正解：解決策・クライアント\nプリント参照"],
+    ["2","メンターとは自分の分野で豊かな知識と経験を持ち（　　　　　）にそれらを伝える人をいう","経験の少ない人","新人看護師","これから学ぶ人","わからん","正解：経験の少ない人\nプリント参照"],
+    ["2","新人看護師にはコーチングよりも（　　　　　）が必要であるといわれている","トレーニング","カリキュラム","ほめること","わからん","正解：トレーニング\nプリント参照"],
+    ["2","コーチングの効果と限界を見るとき、コーチングは1っ帝の期間を経て（　　　　　）が定着したときに取り入れたほうが効果がある","経験と知識","経験と実績","理解と知識","わからん","正解：経験と知識\nプリント参照"],
+    ["2","コーチングは原則として1対1のコミュニケーションだが、保健医療の現場では看護師を（　　　　）患者さんを（　　　　　）と例えることができる","コーチ・クライアント","コーチ・スチューデント","先生・生徒","わからん","正解：コーチ・クライアント\nプリント参照"],
+    ["2","コーチングの最も基本的なスキルは（　　　　）ことである","認める","自信を持たせる","話を聞く","わからん","正解：認める\nプリント参照"],
+    ["2","今日は朝食を食べましたか、今は何時ですか、の質問に単語で答えられる質問を（　　　　　　　　　　　）という","クローズドクエスチョン","ワンストップクエスチョン","クロスクエスチョン","わからん","正解：クローズドクエスチョン\nプリント参照"],
+    ["2","アサーティブコミュニケーションとは相手が苦手な人などであっても（　　　　　　　）を大切にして状況に応じた対応をすることでである","自分も相手","相手のこと","雰囲気","わからん","正解：自分の相手\nプリント参照"],
+    ["2","アサーションコミュニケーションの重要な点はその場に合った適切な表現方法を選択し相手を（　　　　　）ことである","尊重する","同じ考えに引き込む","ほかの人の考えに同調させる","わからん","正解：尊重する\nプリント参照"],
+    ["2","アサーションの倫理にはアサーティブな自己表現と（　　　　　　）な自己表現がある","ノンアサーティブ","リフレインアサーティブ","ノーマルアサーティブ","わからん","正解：ノンアサーティブ\nプリント参照"],
+    ["2","かつて医療現場では患者さんや家族は医師にすべてをゆだねるという時代があったがこれを（　　　　　　）と呼んでいた","医療父権主義","医療選任主義","医療固定主義","わからん","正解：医療父権主義\nプリント参照"],
+    ["2","医療におけるチームと普通のグループとの違いは医療におけるチームにはより明確な（　　　　　　）の条件がある","4つ","3つ","5つ","わからん","正解：4つ\nプリント参照"],
+    ["2","チーム医療の定義とは多種多様な医療スタッフが、各各の高い専門性をお前提に目的と情報を共有し、業務を分担しつつ互いに（　　　　　）試合、患者の状況に的確に対応した医療を提供すること","連携・補完","連携・協力","連携・確認","わからん","正解：連携・補完\nプリント参照"],
+    ["2","（　　　　　　）は複雑で困難な看護問題を持つ個人・家族。集団に対して胃水準の高い看護ケアと知識・技術を提供できる看護師である","専門看護師","認定看護師","特定看護師","わからん","正解：専門看護師\nプリント参照"],
+    ["2","伝統的にあった（　　　　　　）を変えるきっかけになったのはチームに所属するそれぞれの専門性によって患者さんに値する適切なケアと互いに連携することが求められるようになったからである","ヒエラルキー","エクスペリエンス","トラディショナル","わからん","正解：ヒエラルキー\nプリント参照"],
+    
+];
+
+// ===================== アプリ状態 =====================
+let questions = [];
+let currentIdx = 0;
+let score = 0;
+let total = 0;
+let answered = false;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goToCount() {
+  document.getElementById('total-label').textContent = `全 ${monndai.length} 問から出題`;
+  showScreen('count-screen');
+  document.getElementById('count-input').focus();
+}
+
+function startQuiz() {
+  const val = parseInt(document.getElementById('count-input').value);
+  if (!val || val < 1) {
+    alert('1以上の数字を入力してください。');
+    return;
+  }
+  total = Math.min(val, monndai.length);
+  score = 0;
+  currentIdx = 0;
+  answered = false;
+  questions = shuffle([...monndai]).slice(0, total);
+  showScreen('quiz-screen');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[currentIdx];
+  const type = q[0];
+
+  // progress
+  const pct = (currentIdx / total) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `${currentIdx + 1} / ${total}`;
+
+  // badge
+  const badge = document.getElementById('qtype-badge');
+  const typeMap = {'1':'穴埋め問題','2':'4択問題','3':'〇✕問題','5':'2択問題'};
+  badge.textContent = typeMap[type] || '問題';
+  badge.className = `qtype-badge qtype-${type}`;
+
+  // question
+  document.getElementById('question-text').textContent = `第${currentIdx+1}問　${q[1]}`;
+
+  // hide explanation
+  const expEl = document.getElementById('explanation');
+  expEl.classList.remove('visible');
+  document.getElementById('btn-next').classList.remove('visible');
+
+  const area = document.getElementById('answer-area');
+  area.innerHTML = '';
+
+  if (type === '2') {
+    // 4択
+    const choices = shuffle([q[2], q[3], q[4], q[5]]);
+    const div = document.createElement('div');
+    div.className = 'choices';
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = c;
+      btn.onclick = () => judgeType2(btn, c, q[2], q, div);
+      div.appendChild(btn);
+    });
+    area.appendChild(div);
+  } else if (type === '3') {
+    // 〇✕
+    const correctBtn = q[2]; // "b1"=〇 "b2"=✕
+    const row = document.createElement('div');
+    row.className = 'tf-row';
+    const maru = document.createElement('button');
+    maru.className = 'tf-btn'; maru.textContent = '〇';
+    maru.onclick = () => judgeType3(maru, 'b1', correctBtn, q, row);
+    const batsu = document.createElement('button');
+    batsu.className = 'tf-btn'; batsu.textContent = '✕';
+    batsu.onclick = () => judgeType3(batsu, 'b2', correctBtn, q, row);
+    row.appendChild(maru); row.appendChild(batsu);
+    area.appendChild(row);
+  } else if (type === '1') {
+    // 穴埋め
+    const row = document.createElement('div');
+    row.className = 'fill-row';
+    const input = document.createElement('input');
+    input.className = 'fill-input'; input.type = 'text';
+    input.placeholder = '回答を入力…';
+    input.onkeydown = (e) => { if (e.key === 'Enter') judgeType1(input, q); };
+    const btn = document.createElement('button');
+    btn.className = 'btn-submit'; btn.textContent = '回答する';
+    btn.onclick = () => judgeType1(input, q);
+    row.appendChild(input); row.appendChild(btn);
+    area.appendChild(row);
+    setTimeout(() => input.focus(), 50);
+  } else if (type === '5') {
+    // 2択
+    const choices = shuffle([
+      {label: q[2], val: '2'},
+      {label: q[3], val: '3'}
+    ]);
+    const div = document.createElement('div');
+    div.className = 'choices';
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = c.label;
+      btn.onclick = () => judgeType5(btn, c.val, q, div);
+      div.appendChild(btn);
+    });
+    area.appendChild(div);
+  }
+}
+
+function showExplanation(isCorrect, explanationText) {
+  answered = true;
+  const expEl = document.getElementById('explanation');
+  const lbl = document.getElementById('result-label');
+  lbl.textContent = isCorrect ? '正解！🎉' : '不正解…';
+  lbl.className = 'result-label ' + (isCorrect ? 'correct' : 'wrong');
+  document.getElementById('explanation-text').textContent = explanationText;
+  expEl.classList.add('visible');
+  document.getElementById('btn-next').classList.add('visible');
+  expEl.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function judgeType2(clickedBtn, selected, correct, q, container) {
+  if (answered) return;
+  const isCorrect = selected === correct;
+  if (isCorrect) score++;
+  container.querySelectorAll('.choice-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add('correct');
+    else if (b === clickedBtn && !isCorrect) b.classList.add('wrong');
+  });
+  showExplanation(isCorrect, q[6]);
+}
+
+function judgeType3(clickedBtn, selected, correct, q, container) {
+  if (answered) return;
+  const isCorrect = selected === correct;
+  if (isCorrect) score++;
+  // find explanation: it can be at index 3 or 5 depending on data format
+  const expl = q[3] || q[5] || '';
+  container.querySelectorAll('.tf-btn').forEach(b => {
+    b.disabled = true;
+    const isCircle = b.textContent === '〇';
+    const btnKey = isCircle ? 'b1' : 'b2';
+    if (btnKey === correct) b.classList.add('correct');
+    else if (b === clickedBtn && !isCorrect) b.classList.add('wrong');
+  });
+  showExplanation(isCorrect, expl);
+}
+
+function judgeType1(input, q) {
+  if (answered) return;
+  const userAns = input.value.trim();
+  if (!userAns) return;
+  // Use flexible matching (normalize)
+  const normalize = s => s.replace(/\s/g,'').toLowerCase();
+  const isCorrect = normalize(userAns) === normalize(q[2]);
+  if (isCorrect) score++;
+  input.disabled = true;
+  input.classList.add(isCorrect ? 'correct' : 'wrong');
+  input.nextElementSibling.disabled = true;
+  showExplanation(isCorrect, q[3]);
+}
+
+function judgeType5(clickedBtn, selected, q, container) {
+  if (answered) return;
+  const isCorrect = selected === '2'; // index 2 is correct choice
+  if (isCorrect) score++;
+  container.querySelectorAll('.choice-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q[2]) b.classList.add('correct');
+    else if (b === clickedBtn && !isCorrect) b.classList.add('wrong');
+  });
+  showExplanation(isCorrect, q[4]);
+}
+
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx >= total) {
+    showResult();
+  } else {
+    renderQuestion();
+    document.getElementById('quiz-card').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+
+function showResult() {
+  const pct = Math.round((score / total) * 100);
+  document.getElementById('score-num').textContent = pct;
+  document.getElementById('score-denom').textContent = `/ 100点`;
+  document.getElementById('prog-fill').style.width = '100%';
+
+  let hyouka, sub;
+  if (pct === 100) { hyouka = '満点合格おめでとう！！🎊'; sub = '完璧です！素晴らしい！'; }
+  else if (pct >= 80) { hyouka = 'おしい！あと少しで満点！'; sub = `正解数: ${score} / ${total}`; }
+  else if (pct >= 60) { hyouka = '合格おめでとう！！'; sub = `正解数: ${score} / ${total}`; }
+  else if (pct >= 50) { hyouka = '惜しい！もう少しで合格！'; sub = 'もう一回チャレンジしてね！'; }
+  else if (pct <= 10) { hyouka = '本当に勉強してる!？😅'; sub = '頑張れ！'; }
+  else { hyouka = '勉強してからもう一度！'; sub = `正解数: ${score} / ${total}`; }
+
+  document.getElementById('hyouka-text').textContent = hyouka;
+  document.getElementById('hyouka-sub').textContent = sub;
+  showScreen('result-screen');
+}
+
+function restart() {
+  document.getElementById('count-input').value = '';
+  showScreen('count-screen');
+  document.getElementById('count-input').focus();
+}
+</script>
+</body>
+</html>

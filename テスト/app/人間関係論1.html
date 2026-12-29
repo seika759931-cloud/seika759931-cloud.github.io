@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人間関係論1 クイズ</title>
+<style>
+  :root {
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --primary: #2c6fad;
+    --primary-dark: #1a4f80;
+    --accent: #e05577;
+    --correct: #27ae60;
+    --wrong: #e74c3c;
+    --text: #1a2533;
+    --muted: #6b7c93;
+    --border: #d0dce8;
+    --yellow: #fff591;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; width: 100%; max-width: 700px; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+  /* ===== HOME ===== */
+  #home-screen {
+    text-align: center;
+    gap: 28px;
+  }
+  .home-title {
+    font-size: 3.5rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+    line-height: 1;
+  }
+  .home-subtitle {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-top: -10px;
+  }
+  .home-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    padding: 4px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+  }
+
+  /* ===== COUNT SCREEN ===== */
+  #count-screen { gap: 24px; }
+  .count-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 36px 40px;
+    box-shadow: 0 4px 20px rgba(44,111,173,0.10);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .count-card h2 { font-size: 1.4rem; color: var(--primary); }
+  .count-card p { font-size: 0.9rem; color: var(--muted); }
+  .count-input {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 1.3rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+  .count-input:focus { border-color: var(--primary); }
+  .total-count { color: var(--muted); font-size: 0.85rem; text-align: right; }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen { gap: 20px; width: 100%; max-width: 760px; }
+  .progress-bar-wrap {
+    width: 100%;
+    background: var(--border);
+    border-radius: 99px;
+    height: 8px;
+  }
+  .progress-bar-fill {
+    height: 8px;
+    background: linear-gradient(90deg, var(--primary), #5ba4d9);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    width: 100%;
+    text-align: right;
+  }
+  .quiz-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 36px 40px;
+    box-shadow: 0 4px 24px rgba(44,111,173,0.10);
+    width: 100%;
+  }
+  .qtype-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .qtype-1 { background: #e8f4fd; color: #2c6fad; }
+  .qtype-2 { background: #edf9f0; color: #27ae60; }
+  .qtype-3 { background: #fef3cd; color: #c07c00; }
+  .qtype-5 { background: #f3e8fd; color: #7b2dad; }
+  .question-text {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    font-weight: 600;
+    margin-bottom: 28px;
+    color: var(--text);
+  }
+
+  /* choices */
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    background: #f6f9fc;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .choice-btn:hover:not(:disabled) {
+    background: #e8f2fc;
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .choice-btn.correct { background: #d4f5e2; border-color: var(--correct); color: #1a6e3e; font-weight: 700; }
+  .choice-btn.wrong   { background: #fde8e8; border-color: var(--wrong);   color: #8b1a1a; }
+  .choice-btn:disabled { cursor: default; }
+
+  /* true/false */
+  .tf-row { display: flex; gap: 16px; justify-content: center; margin-top: 8px; }
+  .tf-btn {
+    width: 140px;
+    height: 80px;
+    font-size: 2rem;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: #f6f9fc;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .tf-btn:hover:not(:disabled) { background: #e8f2fc; border-color: var(--primary); }
+  .tf-btn.correct { background: #d4f5e2; border-color: var(--correct); }
+  .tf-btn.wrong   { background: #fde8e8; border-color: var(--wrong); }
+  .tf-btn:disabled { cursor: default; }
+
+  /* fill-in */
+  .fill-row { display: flex; gap: 10px; align-items: center; }
+  .fill-input {
+    flex: 1;
+    padding: 12px 16px;
+    font-size: 1.1rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .fill-input:focus { border-color: var(--primary); }
+  .fill-input.correct { border-color: var(--correct); background: #d4f5e2; }
+  .fill-input.wrong   { border-color: var(--wrong);   background: #fde8e8; }
+
+  /* ===== EXPLANATION ===== */
+  .explanation {
+    display: none;
+    margin-top: 20px;
+    padding: 20px 24px;
+    border-radius: 12px;
+    background: var(--yellow);
+    border-left: 5px solid var(--accent);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    white-space: pre-line;
+  }
+  .explanation.visible { display: block; }
+  .result-label {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .result-label.correct { color: var(--correct); }
+  .result-label.wrong   { color: var(--wrong); }
+
+  /* ===== RESULT SCREEN ===== */
+  #result-screen { gap: 24px; text-align: center; }
+  .result-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 48px 40px;
+    box-shadow: 0 4px 24px rgba(44,111,173,0.10);
+    width: 100%;
+  }
+  .score-circle {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #5ba4d9);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    box-shadow: 0 8px 30px rgba(44,111,173,0.3);
+  }
+  .score-num { font-size: 3rem; font-weight: 900; line-height: 1; }
+  .score-denom { font-size: 1rem; opacity: 0.8; }
+  .hyouka-text { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+  .hyouka-sub  { font-size: 0.9rem; color: var(--muted); }
+
+  /* ===== BUTTONS ===== */
+  .btn-primary {
+    padding: 16px 48px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-family: inherit;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    box-shadow: 0 4px 16px rgba(44,111,173,0.25);
+  }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-next {
+    margin-top: 20px;
+    padding: 12px 36px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: none;
+  }
+  .btn-next.visible { display: inline-block; }
+  .btn-next:hover { background: #c03060; }
+  .btn-submit {
+    padding: 12px 32px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .btn-submit:hover { background: var(--primary-dark); }
+  .btn-submit:disabled { background: var(--border); cursor: default; }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home-screen" class="screen active">
+  <span class="home-badge">医療系国試対策</span>
+  <h1 class="home-title">人間関係論１</h1>
+  <p class="home-subtitle">ランダム出題クイズ</p>
+  <button class="btn-primary" onclick="goToCount()">スタート</button>
+</div>
+
+<!-- COUNT -->
+<div id="count-screen" class="screen">
+  <div class="count-card">
+    <h2>問題数を選んでください</h2>
+    <input class="count-input" type="number" id="count-input" min="1" placeholder="例: 10"
+      onkeydown="if(event.key==='Enter') startQuiz()">
+    <p class="total-count" id="total-label"></p>
+    <p>数字を入力してください（英数字は半角で）</p>
+    <button class="btn-primary" onclick="startQuiz()">問題へ</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen" class="screen">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="prog-fill" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="prog-label">0 / 0</div>
+  <div class="quiz-card" id="quiz-card">
+    <span class="qtype-badge" id="qtype-badge"></span>
+    <div class="question-text" id="question-text"></div>
+    <div id="answer-area"></div>
+    <div class="explanation" id="explanation">
+      <div class="result-label" id="result-label"></div>
+      <div id="explanation-text"></div>
+    </div>
+    <div style="text-align:right">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">次の問題 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen" class="screen">
+  <div class="result-card">
+    <div class="score-circle">
+      <div class="score-num" id="score-num">0</div>
+      <div class="score-denom" id="score-denom">/ 0点</div>
+    </div>
+    <div class="hyouka-text" id="hyouka-text"></div>
+    <div class="hyouka-sub" id="hyouka-sub"></div>
+  </div>
+  <button class="btn-primary" onclick="restart()">もう一度挑戦</button>
+</div>
+
+<script>
+// ===================== 問題データ =====================
+const monndai = [
+   ["1","非言語的コミュニケーションにおける（　　　）は言語的コミュニケーションをスムーズにする大切な役割を持つ","準言語","正解：準言語\nプリント参照"],
+    ["1","マズローはヒトはより良い（　　）に向かってそれぞれの力を十分生かし、人間性を最高に発揮して生きることが望みであると考えた","価値","正解：価値\nプリント参照"],
+    ["1","効果的な沈黙とは相手が（　　）して話すことができ、話す意欲が出て相手自信に気づきが起こることである","安心","正解：安心\nプリント参照"],
+    ["1","効果的な沈黙とは相手が安心して話すことができ、話す（　　）が出て相手自信に気づきが起こることである","意欲","正解：意欲\nプリント参照"],
+    ["1","人の話を聞くことは人間関係の基本であるが、いうべきことをいうことも大切である。自分と相手の双方を尊重した自己主張を（　　　　　　　）という","アサーティブネス","正解：アサーティブネス\nプリント参照"],
+    ["1","看護と対象者の間に新羅氏あって、感情の交流ができる換気絵が成立している状態を（　　　　）の成立という","ラポール","正解：ラポール\nプリント参照"],
+    ["1","人の言動の裏には必ず（　　　）がある、いったん受け止めることにより苦しい気持ちがらくになる","言い分","正解：言い分\nプリント参照"],
+    ["1","カウンセリングにおいて答えはクライエント本人が答えを導き出すことが大切でありその（　　　　　　）に意味がある","プロセス","正解：プロセス\nプリント参照"],
+    ["1","患者の言動から真のメッセいーじをくみ取れているか、客観的に自己評価をするための手段として（　　　　　　　　）が用いられる","プロセスレコード","正解：プロセスレコード\nプリント参照"],
+    ["1","話せば理解できるのではない、理解するための話し合いは（　　　　）に他ならない","聴きあい","正解：聴きあい\nプリント参照"],
+    ["1","言語だけの情報では相手には7％しか伝わらないが、非言語的メッセージが加わると38％までつと割るようになる。この法則を（　　　　　）の法則という","メラビアン","正解：メラビアン\nプリント参照"],
+    ["1","オンラインコミュニケーションでは通常の対面時にもまして（　　）ことと話すことを意識しなければならない","聴く","正解：聴く\nプリント参照"],
+    ["1","コミュニケーションの根底には傾聴がある聞くための条件を述べなさい。１、（　　　　　　　　　　　）（最後まで聴きとおす）２，話すきっかけを与える（何か話したそうだなと直感的に読み取る）３，非言語的メッセージを読み解く（表情、視線、手の動き等）がある","相手の話を集中して聴く","正解：相手の話を集中して聴く\nプリント参照"],
+    ["1","コミュニケーションの根底には傾聴がある聞くための条件を述べなさい。１、相手の話を集中して聞く（　　　　　　　　　）２，話すきっかけを与える（何か話したそうだなと直感的に読み取る）３，非言語的メッセージを読み解く（表情、視線、手の動き等）がある","最後まで聴きとおす","正解：最後まで聴きとおす\nプリント参照"],
+    ["1","コミュニケーションの根底には傾聴がある聞くための条件を述べなさい。１、相手の話を集中して聞く（最後まで聴きとおす）２，（　　　　　　　　　　）（何か話したそうだなと直感的に読み取る）３，非言語的メッセージを読み解く（表情、視線、手の動き等）がある","話すきっかけを与える","正解：話すきっかけを与える\nプリント参照"],
+    ["1","コミュニケーションの根底には傾聴がある聞くための条件を述べなさい。１、相手の話を集中して聞く（最後まで聴きとおす）２，話すきっかけを与える（　　　　　　　　　　　　　　　　　　）３，非言語的メッセージを読み解く（表情、視線、手の動き等）がある","何か話したそうだなと直感的に読み取る","正解：何か話したそうだなと直感的に読み取る\nプリント参照"],
+    ["1","コミュニケーションの根底には傾聴がある聞くための条件を述べなさい。１、相手の話を集中して聞く（最後まで聴きとおす）２，話すきっかけを与える（何か話したそうだなと直感的に読み取る）３，（　　　　　　　　　　　　　　）（表情、視線、手の動き等）がある","非言語的メッセージを読み解く","正解：非言語的メッセージを読み解く\nプリント参照"],
+    ["1","コミュニケーションの根底には傾聴がある聞くための条件を述べなさい。１、相手の話を集中して聞く（最後まで聴きとおす）２，話すきっかけを与える（何か話したそうだなと直感的に読み取る）３，非言語的メッセージを読み解く（　　　　　　　　　　　）がある","表情、視線、手の動き等","正解：表情、視線、手の動き等\nプリント参照"],
+    ["1","コミュニケーションとは人間通しの精神と精神の交通関係であり、（　　）なくしては成立しない","物質","正解：物質\nプリント参照"],
+    ["1","コミュニケーションの根底をなすものは（　　　　　　　　　　）である","心からの気遣い","正解：心からの気遣い\nプリント参照"],
+    ["1","ケアリングとは他社の援助を通して（　　　　）できることである","自己実現","正解：自己実現\nプリント参照"],
+    ["1","カウンセリングはクライエントに対して徹底した（　　　　）と承認を持たなければ解決に向かうエネルギーが得られない","肯定","正解：肯定\nプリント参照"],
+    ["1","自分の感情を話したくない患者さんの場合少し距離を置きながら様子を（　　　　）","見守る","正解：見守る\nプリント参照"],
+    ["1","カウンセラーとして重要なことは対象者の前に（　　　　　）能力と人間性、専門的な技術が求められる","居座り続ける","正解：居座り続ける\nプリント参照"],
+    ["1","カウンセリングとは（　　　　）と自己受容により、クライエントの精神的成長を促すことであり、心の相談である","自己洞察","正解：自己洞察\nプリント参照"],
+    ["1","カウンセリングとは自己洞察と自己受容により、クライエントの精神的成長を促すことであり、（　）の相談である","心","正解：心\nプリント参照"],
+    ["1","カウンセラーはポロの聞き手として、クライエントの話が促進されるような（　　　）、受け止め方、応答の仕方に努めている","聴き方","正解：聴き方\nプリント参照"],
+    ["1","カウンセリングの技法として大切な要点は受容・共感・傾聴・（　　　　　　　　　　　　）・沈黙・感情の明瞭化がある","内容または問題の繰り返し","正解：内容または問題の繰り返し\nプリント参照"],
+    ["1","カウンセリングの技法として大切な要点は受容・共感・傾聴・内容または問題の繰り返し・（　　）・感情の明瞭化がある","沈黙","正解：沈黙\nプリント参照"],
+    ["1","声によって話の内容を表現するポイントは速度、後葉、イントネーション、間、（　　）がある","卓立","正解：卓立\nプリント参照"],
+    ["1","緊張時や痛み、呼吸困難等苦痛が強い場合、端的な情報が得られる質問方法を（　　　　　　　　　　）という","クローズドクエスチョン","正解：クローズドクエスチョン\nプリント参照"],
+    ["1","心理学者ロジャースの人間観の1つとして1人一人かけ外のない（　　）な存在と述べている","独自","正解：独自\nプリント参照"],
+    ["1","コミュニケーション技術で大切なことは話そうと思う（　　）を見逃さないことと傾聴することである","仕草","正解：仕草\nプリント参照"],
+    ["1","コミュニケーション技術で大切なことは話そうと思う仕草を見逃さないことと（　　　　）ことである","傾聴する","正解：傾聴する\nプリント参照"],
+    ["1","ジョハリーの窓において開放の窓を広げるための3つの行動は、１、（　　　　　　　　）２，他人のアドバイスをフィードバックする３，未知へのチャレンジである","自分を隠さない","正解：自分を隠さない\nプリント参照"],
+    ["1","ジョハリーの窓において開放の窓を広げるための3つの行動は、１、自分を隠さない２，（　　　　　　　　　　　　　　　　　　　）３，未知へのチャレンジである","他人のアドバイスをフィードバックする","正解：他人のアドバイスをフィードバックする\nプリント参照"],
+    ["1","ジョハリーの窓において開放の窓を広げるための3つの行動は、１、自分を隠さない２，他人のアドバイスをフィードバックする３，（　　　　　　　　　　）である","未知へのチャレンジ","正解：未知へのチャレンジ\nプリント参照"],
+    ["1","失語症のある人に注意しなければならない留意点は１，（　　　　　　　　　　　　　　　　　　　　　　）。２，急に話題を変えない。３，言葉の説明でわかりにくい場合には非言語的手段を用いる。４，クローズドクエスチョンを用いる。５，間違えた言葉を使っても、状況から推測できるならばあえて訂正しない。である","繰り返し説明するか、言葉を変えて再度説明する","正解：繰り返し説明するか、言葉を変えて再度説明する\nプリント参照"],
+    ["1","失語症のある人に注意しなければならない留意点は１，繰り返し説明するか、言葉を変えて再度説明する。２，（　　　　　　　　　）。３，言葉の説明でわかりにくい場合には非言語的手段を用いる。４，クローズドクエスチョンを用いる。５，間違えた言葉を使っても、状況から推測できるならばあえて訂正しない。である","急に話題を変えない","正解：急に話題を変えない\nプリント参照"],
+    ["1","失語症のある人に注意しなければならない留意点は１，繰り返し説明するか、言葉を変えて再度説明する。２，急に話題を変えない。３，（　　　　　　　　　　　　　　　　　　　　　　　　　　）。４，クローズドクエスチョンを用いる。５，間違えた言葉を使っても、状況から推測できるならばあえて訂正しない。である","言葉の説明でわかりにくい場合には、非言語的手段を用いる","正解：言葉の説明でわかりにくい場合には、非言語的手段を用いる\nプリント参照"],
+    ["1","失語症のある人に注意しなければならない留意点は１，繰り返し説明するか、言葉を変えて再度説明する。２，急に話題を変えない。３，言葉の説明でわかりにくい場合には非言語的手段を用いる。４，（　　　　　　　　　　　　　　　）。５，間違えた言葉を使っても、状況から推測できるならばあえて訂正しない。である","クローズドクエスチョンを用いる","正解：クローズドクエスチョンを用いる\nプリント参照"],
+    ["1","カウンセリングはなぜ効果があるかは（　　　　　　）への気づきや確認、新しいあり方への発見や創造があるから。と自分の来分を受け止めてもらえると楽になり、秘められていた力が表に現れ、自分で行動等を決定し、自分で解決できるようになるからである","新しい考え方","正解：新しい考え方\nプリント参照"],
+    ["1","カウンセリングはなぜ効果があるかは新しい考え方への（　　　　　　）、新しいあり方への発見や創造があるから。と自分の来分を受け止めてもらえると楽になり、秘められていた力が表に現れ、自分で行動等を決定し、自分で解決できるようになるからである","気づきや確認","正解：気づきや確認\nプリント参照"],
+    ["1","カウンセリングはなぜ効果があるかは新しい考え方への気づきや確認、（　　　　　　　　　　　　　）があるから。と自分の来分を受け止めてもらえると楽になり、秘められていた力が表に現れ、自分で行動等を決定し、自分で解決できるようになるからである","新しいあり方への発見や創造","正解：新しいあり方への発見や創造\nプリント参照"],
+    ["1","カウンセリングはなぜ効果があるかは新しい考え方への気づきや確認、新しいあり方への発見や創造があるから。と（　　　　　　　　　　　　　　　）と楽になり、秘められていた力が表に現れ、自分で行動等を決定し、自分で解決できるようになるからである","自分の来分を受け止めてもらえる","正解：自分の来分を受け止めてもらえる\nプリント参照"],
+    ["1","カウンセリングはなぜ効果があるかは新しい考え方への気づきや確認、新しいあり方への発見や創造があるから。と自分の来分を受け止めてもらえると（　　　　）、秘められていた力が表に現れ、自分で行動等を決定し、自分で解決できるようになるからである","楽になり","正解：楽になり\nプリント参照"],
+    ["1","カウンセリングはなぜ効果があるかは新しい考え方への気づきや確認、新しいあり方への発見や創造があるから。と自分の来分を受け止めてもらえると楽になり、（　　　　　　　　）が表に現れ、自分で行動等を決定し、自分で解決できるようになるからである","秘められていた力","正解：秘められていた力\nプリント参照"],
+    ["1","カウンセリングはなぜ効果があるかは新しい考え方への気づきや確認、新しいあり方への発見や創造があるから。と自分の来分を受け止めてもらえると楽になり、秘められていた力が表に現れ、（　　　　　　　　　）し、自分で解決できるようになるからである","自分で行動等を決定","正解：自分で行動等を決定\nプリント参照"],
+    ["1","カウンセリングはなぜ効果があるかは新しい考え方への気づきや確認、新しいあり方への発見や創造があるから。と自分の来分を受け止めてもらえると楽になり、秘められていた力が表に現れ、自分で行動等を決定し、（　　　　　）できるようになるからである","自分で解決","正解：自分で解決\nプリント参照"],
+    
+];
+
+// ===================== アプリ状態 =====================
+let questions = [];
+let currentIdx = 0;
+let score = 0;
+let total = 0;
+let answered = false;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goToCount() {
+  document.getElementById('total-label').textContent = `全 ${monndai.length} 問から出題`;
+  showScreen('count-screen');
+  document.getElementById('count-input').focus();
+}
+
+function startQuiz() {
+  const val = parseInt(document.getElementById('count-input').value);
+  if (!val || val < 1) {
+    alert('1以上の数字を入力してください。');
+    return;
+  }
+  total = Math.min(val, monndai.length);
+  score = 0;
+  currentIdx = 0;
+  answered = false;
+  questions = shuffle([...monndai]).slice(0, total);
+  showScreen('quiz-screen');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[currentIdx];
+  const type = q[0];
+
+  // progress
+  const pct = (currentIdx / total) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `${currentIdx + 1} / ${total}`;
+
+  // badge
+  const badge = document.getElementById('qtype-badge');
+  const typeMap = {'1':'穴埋め問題','2':'4択問題','3':'〇✕問題','5':'2択問題'};
+  badge.textContent = typeMap[type] || '問題';
+  badge.className = `qtype-badge qtype-${type}`;
+
+  // question
+  document.getElementById('question-text').textContent = `第${currentIdx+1}問　${q[1]}`;
+
+  // hide explanation
+  const expEl = document.getElementById('explanation');
+  expEl.classList.remove('visible');
+  document.getElementById('btn-next').classList.remove('visible');
+
+  const area = document.getElementById('answer-area');
+  area.innerHTML = '';
+
+  if (type === '2') {
+    // 4択
+    const choices = shuffle([q[2], q[3], q[4], q[5]]);
+    const div = document.createElement('div');
+    div.className = 'choices';
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = c;
+      btn.onclick = () => judgeType2(btn, c, q[2], q, div);
+      div.appendChild(btn);
+    });
+    area.appendChild(div);
+  } else if (type === '3') {
+    // 〇✕
+    const correctBtn = q[2]; // "b1"=〇 "b2"=✕
+    const row = document.createElement('div');
+    row.className = 'tf-row';
+    const maru = document.createElement('button');
+    maru.className = 'tf-btn'; maru.textContent = '〇';
+    maru.onclick = () => judgeType3(maru, 'b1', correctBtn, q, row);
+    const batsu = document.createElement('button');
+    batsu.className = 'tf-btn'; batsu.textContent = '✕';
+    batsu.onclick = () => judgeType3(batsu, 'b2', correctBtn, q, row);
+    row.appendChild(maru); row.appendChild(batsu);
+    area.appendChild(row);
+  } else if (type === '1') {
+    // 穴埋め
+    const row = document.createElement('div');
+    row.className = 'fill-row';
+    const input = document.createElement('input');
+    input.className = 'fill-input'; input.type = 'text';
+    input.placeholder = '回答を入力…';
+    input.onkeydown = (e) => { if (e.key === 'Enter') judgeType1(input, q); };
+    const btn = document.createElement('button');
+    btn.className = 'btn-submit'; btn.textContent = '回答する';
+    btn.onclick = () => judgeType1(input, q);
+    row.appendChild(input); row.appendChild(btn);
+    area.appendChild(row);
+    setTimeout(() => input.focus(), 50);
+  } else if (type === '5') {
+    // 2択
+    const choices = shuffle([
+      {label: q[2], val: '2'},
+      {label: q[3], val: '3'}
+    ]);
+    const div = document.createElement('div');
+    div.className = 'choices';
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = c.label;
+      btn.onclick = () => judgeType5(btn, c.val, q, div);
+      div.appendChild(btn);
+    });
+    area.appendChild(div);
+  }
+}
+
+function showExplanation(isCorrect, explanationText) {
+  answered = true;
+  const expEl = document.getElementById('explanation');
+  const lbl = document.getElementById('result-label');
+  lbl.textContent = isCorrect ? '正解！🎉' : '不正解…';
+  lbl.className = 'result-label ' + (isCorrect ? 'correct' : 'wrong');
+  document.getElementById('explanation-text').textContent = explanationText;
+  expEl.classList.add('visible');
+  document.getElementById('btn-next').classList.add('visible');
+  expEl.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function judgeType2(clickedBtn, selected, correct, q, container) {
+  if (answered) return;
+  const isCorrect = selected === correct;
+  if (isCorrect) score++;
+  container.querySelectorAll('.choice-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add('correct');
+    else if (b === clickedBtn && !isCorrect) b.classList.add('wrong');
+  });
+  showExplanation(isCorrect, q[6]);
+}
+
+function judgeType3(clickedBtn, selected, correct, q, container) {
+  if (answered) return;
+  const isCorrect = selected === correct;
+  if (isCorrect) score++;
+  // find explanation: it can be at index 3 or 5 depending on data format
+  const expl = q[3] || q[5] || '';
+  container.querySelectorAll('.tf-btn').forEach(b => {
+    b.disabled = true;
+    const isCircle = b.textContent === '〇';
+    const btnKey = isCircle ? 'b1' : 'b2';
+    if (btnKey === correct) b.classList.add('correct');
+    else if (b === clickedBtn && !isCorrect) b.classList.add('wrong');
+  });
+  showExplanation(isCorrect, expl);
+}
+
+function judgeType1(input, q) {
+  if (answered) return;
+  const userAns = input.value.trim();
+  if (!userAns) return;
+  // Use flexible matching (normalize)
+  const normalize = s => s.replace(/\s/g,'').toLowerCase();
+  const isCorrect = normalize(userAns) === normalize(q[2]);
+  if (isCorrect) score++;
+  input.disabled = true;
+  input.classList.add(isCorrect ? 'correct' : 'wrong');
+  input.nextElementSibling.disabled = true;
+  showExplanation(isCorrect, q[3]);
+}
+
+function judgeType5(clickedBtn, selected, q, container) {
+  if (answered) return;
+  const isCorrect = selected === '2'; // index 2 is correct choice
+  if (isCorrect) score++;
+  container.querySelectorAll('.choice-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q[2]) b.classList.add('correct');
+    else if (b === clickedBtn && !isCorrect) b.classList.add('wrong');
+  });
+  showExplanation(isCorrect, q[4]);
+}
+
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx >= total) {
+    showResult();
+  } else {
+    renderQuestion();
+    document.getElementById('quiz-card').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+
+function showResult() {
+  const pct = Math.round((score / total) * 100);
+  document.getElementById('score-num').textContent = pct;
+  document.getElementById('score-denom').textContent = `/ 100点`;
+  document.getElementById('prog-fill').style.width = '100%';
+
+  let hyouka, sub;
+  if (pct === 100) { hyouka = '満点合格おめでとう！！🎊'; sub = '完璧です！素晴らしい！'; }
+  else if (pct >= 80) { hyouka = 'おしい！あと少しで満点！'; sub = `正解数: ${score} / ${total}`; }
+  else if (pct >= 60) { hyouka = '合格おめでとう！！'; sub = `正解数: ${score} / ${total}`; }
+  else if (pct >= 50) { hyouka = '惜しい！もう少しで合格！'; sub = 'もう一回チャレンジしてね！'; }
+  else if (pct <= 10) { hyouka = '本当に勉強してる!？😅'; sub = '頑張れ！'; }
+  else { hyouka = '勉強してからもう一度！'; sub = `正解数: ${score} / ${total}`; }
+
+  document.getElementById('hyouka-text').textContent = hyouka;
+  document.getElementById('hyouka-sub').textContent = sub;
+  showScreen('result-screen');
+}
+
+function restart() {
+  document.getElementById('count-input').value = '';
+  showScreen('count-screen');
+  document.getElementById('count-input').focus();
+}
+</script>
+</body>
+</html>
